@@ -53,11 +53,17 @@ const (
 
 // NewIbgu returns a hub IBGU builder with the CNF seed image, OADP content,
 // and cluster selector. The caller must set the plan and Create it.
+// the above is old doc - write new one before we commit but only when i approve
 func NewIbgu(name string) *ibgu.IbguBuilder {
-	return ibgu.NewIbguBuilder(cnfinittools.TargetHubAPIClient, name, IbguNamespace).
+	builder := ibgu.NewIbguBuilder(cnfinittools.TargetHubAPIClient, name, IbguNamespace).
 		WithClusterLabelSelectors(ClusterLabelSelector).
-		WithSeedImageRef(cnfinittools.CNFConfig.IbguSeedImage, cnfinittools.CNFConfig.IbguSeedImageVersion).
-		WithOadpContent(cnfinittools.CNFConfig.IbguOadpCmName, cnfinittools.CNFConfig.IbguOadpCmNamespace)
+		WithSeedImageRef(cnfinittools.CNFConfig.IbguSeedImage, cnfinittools.CNFConfig.IbguSeedImageVersion)
+	if cnfinittools.CNFConfig.IbguUseBackupContent {
+		builder.WithBackupContent(cnfinittools.CNFConfig.IbguBackupContentNames)
+	} else {
+		builder.WithOadpContent(cnfinittools.CNFConfig.IbguOadpCmName, cnfinittools.CNFConfig.IbguOadpCmNamespace)
+	}
+	return builder
 }
 
 // DeleteIbgus deletes the named hub IBGUs if they exist. It does not recover spoke health.
